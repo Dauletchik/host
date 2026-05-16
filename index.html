@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAUPRO HOSTING PANEL</title>
+    <style>
+        body {
+            background-color: #0f0f12;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .panel-container {
+            background: linear-gradient(145deg, #181824, #11111a);
+            border: 1px solid #2d2d3f;
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        h1 {
+            text-align: center;
+            font-size: 22px;
+            color: #38bdf8;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+            margin: 15px 0 25px 0;
+        }
+        .config-block {
+            margin-bottom: 20px;
+            background: #1e1e2f;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #2a2a40;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            background: #0f0f17;
+            border: 1px solid #3b4252;
+            color: #fff;
+            padding: 8px;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: monospace;
+        }
+        .param-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #222235;
+        }
+        .param-title {
+            font-weight: 600;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        .param-value {
+            font-family: monospace;
+            font-size: 14px;
+            background: #0f0f15;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .status-badge {
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .status-on { background: #065f46; color: #34d399; }
+        .status-off { background: #991b1b; color: #f87171; }
+        
+        .buttons-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 25px;
+        }
+        button {
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+        .btn-start {
+            background: #10b981;
+            color: #fff;
+        }
+        .btn-start:hover { background: #059669; box-shadow: 0 0 12px rgba(16,185,129,0.4); }
+        .btn-stop {
+            background: #ef4444;
+            color: #fff;
+        }
+        .btn-stop:hover { background: #dc2626; box-shadow: 0 0 12px rgba(239,68,68,0.4); }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="panel-container">
+    <h1>⚡️ [ DAUPRO HOSTING ] ⚡.</h1>
+    <div class="divider"></div>
+
+    <!-- Блок конфигурации подключения к вашему телефону -->
+    <div class="config-block">
+        <label>1. IP-АДРЕС ТВОЕГО БОТА (Локальный или Ngrok):</label>
+        <input type="text" id="bot_ip" value="localhost:8000" placeholder="Пример: 192.168.1.50:8000">
+        
+        <label style="margin-top: 10px;">2. ВВЕДИТЕ ВАШ TELEGRAM USER ID:</label>
+        <input type="text" id="user_id" value="8230891574" placeholder="Ваш ID">
+    </div>
+
+    <!-- Вывод системных параметров -->
+    <div class="param-line">
+        <span class="param-title">ℹ️ Текущий статус:</span>
+        <span id="server_status" class="status-badge status-off">ЗАГРУЗКА...</span>
+    </div>
+    <div class="param-line">
+        <span class="param-title">🆔 Системный PID:</span>
+        <span id="server_pid" class="param-value">-</span>
+    </div>
+    <div class="param-line">
+        <span class="param-title">🖥 Нагрузка CPU:</span>
+        <span id="server_cpu" class="param-value" style="color: #f59e0b;">-</span>
+    </div>
+    <div class="param-line">
+        <span class="param-title">💾 Использование RAM:</span>
+        <span id="server_ram" class="param-value" style="color: #38bdf8;">-</span>
+    </div>
+    <div class="param-line">
+        <span class="param-title">📦 Текущий тариф:</span>
+        <span id="server_tariff" class="param-value">-</span>
+    </div>
+    <div class="param-line">
+        <span class="param-title">⏱ Авто-выключение через:</span>
+        <span id="server_time" class="param-value">-</span>
+    </div>
+
+    <!-- Кнопки отправки команд -->
+    <div class="buttons-container">
+        <button class="btn-start" onclick="sendPowerCommand('start')">🚀 Запустить</button>
+        <button class="btn-stop" onclick="sendPowerCommand('stop')">🛑 Остановить</button>
+    </div>
+
+    <div class="footer">🎯 Управляйте своим сервером напрямую из GitHub Web-панели!</div>
+</div>
+
+<script>
+    // Функция получения метрик сервера
+    async function updatePanelMetrics() {
+        const ip = document.getElementById('bot_ip').value;
+        const userId = document.getElementById('user_id').value;
+        
+        if(!ip || !userId) return;
+
+        try {
+            const response = await fetch(`http://${ip}/api/status?user_id=${userId}`);
+            if (!response.ok) throw new Error('Offline');
+            const data = await response.json();
+
+            // Заполняем данные на странице
+            const statusEl = document.getElementById('server_status');
+            if(data.server_status === 'включена') {
+                statusEl.innerText = "🟢 ЗАПУЩЕН";
+                statusEl.className = "status-badge status-on";
+            } else {
+                statusEl.innerText = "🔴 ОСТАНОВЛЕН";
+                statusEl.className = "status-badge status-off";
+            }
+
+            document.getElementById('server_pid').innerText = data.pid;
+            document.getElementById('server_cpu').innerText = data.cpu;
+            document.getElementById('server_ram').innerText = data.ram;
+            document.getElementById('server_tariff').innerText = data.tariff;
+            document.getElementById('server_time').innerText = data.shutdown_time;
+
+        } catch (error) {
+            // Если бот выключен или неверный IP
+            const statusEl = document.getElementById('server_status');
+            statusEl.innerText = "🔌 НЕТ СВЯЗИ С БОТОМ";
+            statusEl.className = "status-badge status-off";
+        }
+    }
+
+    // Функция отправки сигналов СТАРТ / СТОП
+    async function sendPowerCommand(action) {
+        const ip = document.getElementById('bot_ip').value;
+        const userId = document.getElementById('user_id').value;
+
+        if(!ip || !userId) {
+            alert('Заполните IP и User ID!');
+            return;
+        }
+
+        try {
+            const response = await fetch(`http://${ip}/api/${action}?user_id=${userId}`, { method: 'POST' });
+            const data = await response.json();
+            alert(data.message);
+            updatePanelMetrics(); // Сразу обновляем экран
+        } catch (error) {
+            alert('Не удалось отправить команду. Проверьте запущен ли Python API сервер!');
+        }
+    }
+
+    // Запускаем авто-апдейт экрана каждые 3 секунды
+    setInterval(updatePanelMetrics, 3000);
+    // Первый запуск при открытии страницы
+    window.onload = updatePanelMetrics;
+</script>
+
+</body>
+</html>
